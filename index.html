@@ -340,3 +340,76 @@ document.querySelectorAll('button').forEach(b=>{
  }
 });
 </script>
+<script>
+prods.forEach(p=>{
+ if(!p.etat)p.etat=(p.name.includes('12')?'Occasion':'Neuf');
+});
+saveProds();
+let filtre='Tous';
+window.renderShop=function(){
+ let box=document.querySelector('.products');
+ let liste=prods.filter(p=>{
+  if(filtre==='Tous')return true;
+  if(filtre==='iPhone')return p.name.toLowerCase().includes('iphone');
+  if(filtre==='Android')return !p.name.toLowerCase().includes('iphone');
+  if(filtre==='Neufs')return p.etat==='Neuf';
+  if(filtre==='Occasion')return p.etat==='Occasion';
+  return p.name.toLowerCase().includes(filtre.toLowerCase());
+ });
+ box.innerHTML=liste.map(p=>`
+ <div class="card">
+  ${p.photo?`<img src="${p.photo}">`:''}
+  <b>${p.name}</b>
+  <p>${p.etat||''}</p>
+  <p class="price">$${p.price}</p>
+  <p>${p.stock>0?'Stock: '+p.stock:'Rupture de stock'}</p>
+  <a class="wa" href="https://wa.me/${wa2}?text=${encodeURIComponent('Bonjour, je veux '+p.name+' $'+p.price)}">WhatsApp</a>
+ </div>`).join('')||'<p>Aucun téléphone ici</p>';
+};
+function brancher(texte,action){
+ document.querySelectorAll('button,div,a,span').forEach(el=>{
+  if(el.children.length===0 && el.textContent.trim()===texte){
+   let cible=el.closest('button,div,a')||el;
+   cible.style.cursor='pointer';
+   cible.onclick=function(e){e.preventDefault();action();};
+  }
+ });
+}
+function montrer(f){
+ filtre=f;renderShop();
+ document.querySelector('.products').scrollIntoView({behavior:'smooth'});
+}
+brancher('iPhone',()=>montrer('iPhone'));
+brancher('Android',()=>montrer('Android'));
+brancher('Neufs',()=>montrer('Neufs'));
+brancher('Occasion',()=>montrer('Occasion'));
+brancher('Accueil',()=>{filtre='Tous';renderShop();window.scrollTo({top:0,behavior:'smooth'});});
+brancher('Téléphones',()=>montrer('Tous'));
+brancher('Catégories',()=>window.scrollTo({top:0,behavior:'smooth'}));
+brancher('WhatsApp',()=>{window.location.href='https://wa.me/'+wa2;});
+let recherche=document.querySelector('input[placeholder*="Rechercher"]');
+if(recherche){
+ recherche.oninput=function(){montrer(recherche.value||'Tous');};
+}
+let ancienForm=window.showForm;
+window.showForm=function(i){
+ ancienForm(i);
+ let p=i>=0?prods[i]:{etat:'Neuf'};
+ let bloc=document.createElement('div');
+ bloc.innerHTML=`<p><b>État</b></p>
+ <select id="fEtat" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;background:white">
+  <option ${p.etat==='Neuf'?'selected':''}>Neuf</option>
+  <option ${p.etat==='Occasion'?'selected':''}>Occasion</option>
+ </select>`;
+ document.getElementById('fStock').after(bloc);
+};
+let ancienSave=window.saveForm;
+window.saveForm=function(){
+ ancienSave();
+ let dernier=editIndex>=0?prods[editIndex]:prods[prods.length-1];
+ if(dernier && document.getElementById('fEtat')){
+  dernier.etat=document.getElementById('fEtat').value;
+ }
+};
+renderShop();
+</script>
