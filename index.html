@@ -208,3 +208,135 @@ newAdd.onclick=function(){
  alert('Téléphone ajouté avec sa photo');
 };
 </script>
+<script>
+let wa2=localStorage.getItem('wa')||'243973825899';
+let prods=JSON.parse(localStorage.getItem('prods2')||'null');
+if(!prods){
+ prods=[];
+ document.querySelectorAll('.products .card').forEach(card=>{
+  let img=card.querySelector('img');
+  prods.push({
+   name:card.querySelector('b').textContent.trim(),
+   price:card.querySelector('.price').textContent.replace(/[^0-9.]/g,''),
+   stock:3,
+   photo:img?img.src:''
+  });
+ });
+ let ex=JSON.parse(localStorage.getItem('extra')||'[]');
+ ex.forEach(p=>prods.push(p));
+ localStorage.setItem('prods2',JSON.stringify(prods));
+}
+function saveProds(){localStorage.setItem('prods2',JSON.stringify(prods));}
+function renderShop(){
+ let box=document.querySelector('.products');
+ box.innerHTML=prods.map(p=>`
+ <div class="card">
+  ${p.photo?`<img src="${p.photo}">`:''}
+  <b>${p.name}</b>
+  <p class="price">$${p.price}</p>
+  <p>${p.stock>0?'Stock: '+p.stock:'Rupture de stock'}</p>
+  <a class="wa" href="https://wa.me/${wa2}?text=${encodeURIComponent('Bonjour, je veux '+p.name+' $'+p.price)}">WhatsApp</a>
+ </div>`).join('');
+}
+let adm=document.createElement('div');
+adm.style='display:none;position:fixed;inset:0;background:#f3f4f6;z-index:9999;overflow:auto;padding:16px;font-family:sans-serif;color:black';
+document.body.appendChild(adm);
+let editIndex=-1;
+let formPhoto='';
+function showList(){
+ adm.innerHTML=`
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h2>Administration</h2>
+  <button onclick="closeAdm()" style="padding:10px 14px;border:1px solid #ccc;background:white;border-radius:10px">× Fermer</button>
+ </div>
+ <div style="display:flex;gap:10px;margin:12px 0">
+  <button style="flex:1;padding:13px;background:#111827;color:white;border:0;border-radius:12px;font-weight:bold">Téléphones</button>
+  <button onclick="showShop()" style="flex:1;padding:13px;background:white;border:1px solid #ddd;border-radius:12px">Mon magasin</button>
+ </div>
+ <button onclick="showForm(-1)" style="width:100%;padding:15px;background:#16a34a;color:white;border:0;border-radius:13px;font-size:17px;font-weight:bold">+ Ajouter</button>
+ <div id="admList" style="margin-top:14px"></div>`;
+ document.getElementById('admList').innerHTML=prods.map((p,i)=>`
+ <div style="display:flex;align-items:center;gap:12px;background:white;padding:12px;border-radius:15px;margin:10px 0">
+  ${p.photo?`<img src="${p.photo}" style="width:58px;height:58px;object-fit:cover;border-radius:11px">`:'<div style="width:58px;height:58px;background:#e5e7eb;border-radius:11px"></div>'}
+  <div style="flex:1">
+   <b>${p.name}</b><br>
+   <span style="color:#16a34a;font-weight:bold">$${p.price}</span><br>
+   <small>Restant : ${p.stock} · <b style="color:${p.stock>0?'#16a34a':'#dc2626'}">${p.stock>0?'EN STOCK':'RUPTURE'}</b></small>
+  </div>
+  <button onclick="showForm(${i})" style="padding:11px;background:#f3f4f6;border:0;border-radius:10px;font-size:17px">✏️</button>
+  <button onclick="delProd(${i})" style="padding:11px;background:#fee2e2;border:0;border-radius:10px;font-size:17px">🗑️</button>
+ </div>`).join('')||'<p>Aucun téléphone</p>';
+}
+window.closeAdm=function(){adm.style.display='none';};
+window.showShop=function(){
+ adm.innerHTML=`
+ <button onclick="showList()" style="padding:10px 14px;border:1px solid #ccc;background:white;border-radius:10px">← Retour</button>
+ <h2>Mon magasin</h2>
+ <p><b>Numéro WhatsApp</b></p>
+ <input id="shopNum" value="${wa2}" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;box-sizing:border-box">
+ <button onclick="saveShop()" style="width:100%;margin-top:14px;padding:15px;background:#16a34a;color:white;border:0;border-radius:13px;font-weight:bold">Enregistrer</button>`;
+};
+window.saveShop=function(){
+ wa2=document.getElementById('shopNum').value.replace(/[^0-9]/g,'');
+ localStorage.setItem('wa',wa2);
+ renderShop();alert('Numéro enregistré');
+};
+window.delProd=function(i){
+ if(!confirm('Enlever '+prods[i].name+' ?'))return;
+ prods.splice(i,1);saveProds();renderShop();showList();
+};
+window.showForm=function(i){
+ editIndex=i;
+ let p=i>=0?prods[i]:{name:'',price:'',stock:1,photo:''};
+ formPhoto=p.photo||'';
+ adm.innerHTML=`
+ <button onclick="showList()" style="padding:10px 14px;border:1px solid #ccc;background:white;border-radius:10px">← Retour</button>
+ <h2>${i>=0?'Modifier':'Ajouter'} un téléphone</h2>
+ <p><b>Photo</b> : choisis dans ta galerie</p>
+ <input id="fPhoto" type="file" accept="image/*" style="width:100%;padding:12px;background:white;border-radius:11px;box-sizing:border-box">
+ <img id="fPreview" src="${formPhoto}" style="display:${formPhoto?'block':'none'};width:100%;height:220px;object-fit:cover;border-radius:14px;margin:10px 0">
+ <p><b>Nom</b></p>
+ <input id="fName" value="${p.name}" placeholder="Ex: Samsung S9+" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;box-sizing:border-box">
+ <p><b>Prix $</b></p>
+ <input id="fPrice" type="number" value="${p.price}" placeholder="85" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;box-sizing:border-box">
+ <p><b>Stock restant</b></p>
+ <input id="fStock" type="number" value="${p.stock}" style="width:100%;padding:14px;border:1px solid #ccc;border-radius:11px;box-sizing:border-box">
+ <button onclick="saveForm()" style="width:100%;margin-top:18px;padding:16px;background:#16a34a;color:white;border:0;border-radius:13px;font-size:17px;font-weight:bold">Enregistrer</button>`;
+ document.getElementById('fPhoto').onchange=function(){
+  let file=this.files[0];if(!file)return;
+  let img=new Image();
+  img.onload=function(){
+   let c=document.createElement('canvas');
+   let s=Math.min(1,800/img.width);
+   c.width=img.width*s;c.height=img.height*s;
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   formPhoto=c.toDataURL('image/jpeg',0.7);
+   let pv=document.getElementById('fPreview');
+   pv.src=formPhoto;pv.style.display='block';
+  };
+  img.src=URL.createObjectURL(file);
+ };
+};
+window.saveForm=function(){
+ let p={
+  name:document.getElementById('fName').value,
+  price:document.getElementById('fPrice').value,
+  stock:document.getElementById('fStock').value||0,
+  photo:formPhoto
+ };
+ if(!p.name||!p.price){alert('Écris le nom et le prix');return;}
+ if(editIndex>=0)prods[editIndex]=p;else prods.push(p);
+ try{saveProds();}catch(e){alert('Photo trop lourde');return;}
+ renderShop();showList();
+};
+renderShop();
+document.querySelectorAll('button').forEach(b=>{
+ if(b.textContent.includes('Admin')){
+  b.onclick=function(e){
+   e.preventDefault();e.stopPropagation();
+   if(prompt('Code admin')!=='2004'){alert('Code incorrect');return;}
+   adm.style.display='block';showList();
+  };
+ }
+});
+</script>
