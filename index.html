@@ -70,3 +70,86 @@ btn.onclick=function(){
 document.body.appendChild(btn);
 showExtra();
 </script>
+<script>
+document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Admin'))b.style.display='none';});
+let panel=document.createElement('div');
+panel.style='display:none;position:fixed;inset:0;background:#f4f6fb;z-index:200;overflow:auto;padding:18px;font-family:Arial';
+panel.innerHTML=`
+<h2>🔐 Administration</h2>
+<button id="closeAdmin" style="float:right;padding:10px 15px;border:0;border-radius:10px">✕ Fermer</button>
+<label><b>Numéro WhatsApp</b></label>
+<input id="aNum" style="width:100%;padding:13px;margin:7px 0 15px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<hr>
+<h3>Ajouter un téléphone</h3>
+<input id="aName" placeholder="Nom, ex: Tecno Spark 10" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<input id="aPrice" placeholder="Prix, ex: 120" type="number" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<input id="aStock" placeholder="Stock, ex: 5" type="number" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<input id="aPhoto" placeholder="Lien photo (pas obligatoire)" style="width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<button id="aAdd" style="width:100%;padding:15px;background:#2563eb;color:white;border:0;border-radius:12px;font-weight:bold;font-size:16px">+ Ajouter le téléphone</button>
+<h3>Mes téléphones ajoutés</h3>
+<div id="aList"></div>`;
+document.body.appendChild(panel);
+
+function renderAdmin(){
+ document.getElementById('aNum').value=waNum;
+ document.getElementById('aList').innerHTML=extra.length?extra.map((p,i)=>`
+ <div style="background:white;padding:13px;border-radius:13px;margin:10px 0">
+ <b>${p.name}</b><br>
+ Prix $ <input id="price${i}" type="number" value="${p.price}" style="width:80px;padding:8px">
+ Stock <input id="stock${i}" type="number" value="${p.stock}" style="width:60px;padding:8px"><br><br>
+ <button onclick="savePhone(${i})" style="padding:10px 15px;background:#16a34a;color:white;border:0;border-radius:9px">Enregistrer</button>
+ <button onclick="deletePhone(${i})" style="padding:10px 15px;background:#fee2e2;color:#b91c1c;border:0;border-radius:9px">Enlever</button>
+ </div>`).join(''):'<p>Aucun téléphone ajouté pour le moment.</p>';
+}
+window.savePhone=function(i){
+ extra[i].price=document.getElementById('price'+i).value;
+ extra[i].stock=document.getElementById('stock'+i).value;
+ waNum=document.getElementById('aNum').value.replace(/[^0-9]/g,'');
+ localStorage.setItem('wa',waNum);
+ localStorage.setItem('extra',JSON.stringify(extra));
+ showExtra();alert('Enregistré');
+};
+window.deletePhone=function(i){
+ if(!confirm('Enlever ce téléphone ?'))return;
+ extra.splice(i,1);
+ localStorage.setItem('extra',JSON.stringify(extra));
+ showExtra();renderAdmin();
+};
+window.showExtra=function(){
+ document.querySelectorAll('.extraCard').forEach(e=>e.remove());
+ extra.forEach(p=>{
+  let d=document.createElement('div');d.className='card extraCard';
+  d.innerHTML=(p.photo?'<img src="'+p.photo+'" style="width:100%;height:150px;object-fit:cover;border-radius:12px">':'<div class="phone">📱</div>')
+  +'<b>'+p.name+'</b><div class="price">$'+p.price+'</div><p>Stock: '+p.stock+'</p>'
+  +'<a class="wa" href="https://wa.me/'+waNum+'?text='+encodeURIComponent('Bonjour, je veux '+p.name+' $'+p.price)+'">WhatsApp</a>';
+  document.querySelector('.products').appendChild(d);
+ });
+};
+document.getElementById('aAdd').onclick=function(){
+ let name=document.getElementById('aName').value;
+ let price=document.getElementById('aPrice').value;
+ let stock=document.getElementById('aStock').value;
+ let photo=document.getElementById('aPhoto').value;
+ waNum=document.getElementById('aNum').value.replace(/[^0-9]/g,'');
+ if(!name||!price){alert('Écris le nom et le prix');return;}
+ extra.push({name:name,price:price,stock:stock||1,photo:photo});
+ localStorage.setItem('wa',waNum);
+ localStorage.setItem('extra',JSON.stringify(extra));
+ showExtra();renderAdmin();
+ document.getElementById('aName').value='';
+ document.getElementById('aPrice').value='';
+ document.getElementById('aStock').value='';
+ document.getElementById('aPhoto').value='';
+ alert('Téléphone ajouté');
+};
+document.getElementById('closeAdmin').onclick=function(){panel.style.display='none';};
+let btn2=document.createElement('button');
+btn2.textContent='🔐 Admin';
+btn2.style='position:fixed;right:12px;bottom:85px;z-index:99;background:#0b2a6b;color:white;border:0;padding:13px 18px;border-radius:25px;font-weight:bold';
+btn2.onclick=function(){
+ if(prompt('Mot de passe admin')!=='2004'){alert('Mot de passe faux');return;}
+ panel.style.display='block';renderAdmin();
+};
+document.body.appendChild(btn2);
+showExtra();
+</script>
