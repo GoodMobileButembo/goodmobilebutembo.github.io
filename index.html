@@ -441,3 +441,36 @@ document.addEventListener('click',function(e){
  }
 },true);
 </script>
+<script>
+setInterval(function(){
+ document.querySelectorAll('img').forEach(function(im){
+  if(im.offsetWidth>150){
+   im.style.height='210px';
+   im.style.objectFit='cover';
+   im.style.width='100%';
+  }
+ });
+ document.querySelectorAll('div,p,span,b').forEach(function(el){
+  if(el.children.length===0){
+   let t=el.textContent.trim();
+   if(t.startsWith('$')){
+    el.style.fontSize='22px';
+    el.style.fontWeight='bold';
+   }else if(t.startsWith('Stock')||t==='Neuf'||t==='Occasion'){
+    el.style.fontSize='16px';
+   }else if(t.length>8 && t.length<60){
+    el.style.fontSize='17px';
+    el.style.fontWeight='bold';
+    el.style.lineHeight='1.3';
+   }
+  }
+ });
+ document.querySelectorAll('button,a').forEach(function(b){
+  if(b.textContent.trim()==='WhatsApp'){
+   b.style.fontSize='17px';
+   b.style.padding='13px';
+   b.style.fontWeight='bold';
+  }
+ });
+},600);
+</script>
