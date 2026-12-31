@@ -521,3 +521,39 @@ adminPage.innerHTML=`
  <button onclick="entrerAdmin()" style="width:100%;margin-top:10px;padding:14px;border:0;border-radius:13px;background:linear-gradient(90deg,#ff2e63,#ff5c8a);color:white;font-weight:bold;font-size:16px">Entrer</button>
 </div>
 <div id="adminMenu" style="display:none
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<div onclick="ouvrirFacturier()" style="background:linear-gradient(135deg,#ff2e63,#ff5c8a);color:white;padding:22px;border-radius:16px;font-weight:bold;font-size:18px">🧾<br>Facturier</div>
+<div onclick="ouvrirFactures()" style="background:white;padding:22px;border-radius:16px;font-weight:bold;font-size:18px">📄<br>Factures <span id="nbFactures" style="background:#ff2e63;color:white;border-radius:50%;padding:2px 8px;font-size:13px">0</span></div>
+<div onclick="ouvrirTelephones()" style="background:white;padding:22px;border-radius:16px;font-weight:bold;font-size:18px">📱<br>Téléphones</div>
+<div onclick="ouvrirCommandes()" style="background:white;padding:22px;border-radius:16px;font-weight:bold;font-size:18px">🛒<br>Commandes</div>
+</div>
+<div onclick="changerPass()" style="background:white;margin-top:16px;padding:18px;border-radius:16px;font-weight:bold">🔑 Changer le mot de passe</div>
+<div id="adminZone" style="margin-top:18px"></div>
+</div>`;
+document.body.appendChild(adminPage);
+let btnAdmin=document.createElement('button');
+btnAdmin.textContent='🔒';
+btnAdmin.style.cssText='position:fixed;top:14px;right:14px;z-index:9998;background:#ff2e63;color:white;border:0;border-radius:50%;width:44px;height:44px;font-size:19px';
+btnAdmin.onclick=function(){adminPage.style.display='block';};
+document.body.appendChild(btnAdmin);
+function fermerAdmin(){adminPage.style.display='none';}
+function entrerAdmin(){
+let bon=localStorage.getItem('gm_pass')||'1234';
+if(document.getElementById('adminPass').value===bon){
+document.getElementById('adminMenu').style.display='block';
+majNbFactures();
+}else alert('Mot de passe incorrect');
+}
+function changerPass(){
+let n=prompt('Nouveau mot de passe :');
+if(n){localStorage.setItem('gm_pass',n);alert('Mot de passe changé ✅');}
+}
+function majNbFactures(){
+let f=JSON.parse(localStorage.getItem('gm_factures')||'[]');
+document.getElementById('nbFactures').textContent=f.length;
+}
+function ouvrirTelephones(){fermerAdmin();}
+function ouvrirCommandes(){
+document.getElementById('adminZone').innerHTML='<div style="background:white;padding:18px;border-radius:16px"><b>🛒 Commandes</b><p>Aucune commande.</p></div>';
+}
+</script>
