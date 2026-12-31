@@ -153,3 +153,58 @@ btn2.onclick=function(){
 document.body.appendChild(btn2);
 showExtra();
 </script>
+<script>
+let selectedPhoto='';
+let photoInput=document.getElementById('aPhoto');
+photoInput.type='file';
+photoInput.accept='image/*';
+photoInput.removeAttribute('placeholder');
+let photoLabel=document.createElement('p');
+photoLabel.innerHTML='<b>Photo du téléphone</b> : appuie ci-dessous pour choisir dans ta galerie';
+photoInput.before(photoLabel);
+let preview=document.createElement('img');
+preview.style='display:none;width:100%;height:200px;object-fit:cover;border-radius:13px;margin:8px 0';
+photoInput.after(preview);
+photoInput.onchange=function(){
+ let file=photoInput.files[0];
+ if(!file)return;
+ let img=new Image();
+ img.onload=function(){
+  let canvas=document.createElement('canvas');
+  let scale=Math.min(1,800/img.width);
+  canvas.width=img.width*scale;
+  canvas.height=img.height*scale;
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  selectedPhoto=canvas.toDataURL('image/jpeg',0.7);
+  preview.src=selectedPhoto;
+  preview.style.display='block';
+ };
+ img.src=URL.createObjectURL(file);
+};
+let oldAdd=document.getElementById('aAdd');
+let newAdd=oldAdd.cloneNode(true);
+oldAdd.replaceWith(newAdd);
+newAdd.onclick=function(){
+ let name=document.getElementById('aName').value;
+ let price=document.getElementById('aPrice').value;
+ let stock=document.getElementById('aStock').value;
+ waNum=document.getElementById('aNum').value.replace(/[^0-9]/g,'');
+ if(!name||!price){alert('Écris le nom et le prix');return;}
+ extra.push({name:name,price:price,stock:stock||1,photo:selectedPhoto});
+ try{
+  localStorage.setItem('wa',waNum);
+  localStorage.setItem('extra',JSON.stringify(extra));
+ }catch(e){
+  extra.pop();
+  alert('Photo trop lourde, choisis une autre photo');
+  return;
+ }
+ showExtra();renderAdmin();
+ document.getElementById('aName').value='';
+ document.getElementById('aPrice').value='';
+ document.getElementById('aStock').value='';
+ photoInput.value='';selectedPhoto='';
+ preview.style.display='none';
+ alert('Téléphone ajouté avec sa photo');
+};
+</script>
