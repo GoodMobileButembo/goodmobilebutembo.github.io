@@ -557,3 +557,44 @@ function ouvrirCommandes(){
 document.getElementById('adminZone').innerHTML='<div style="background:white;padding:18px;border-radius:16px"><b>🛒 Commandes</b><p>Aucune commande.</p></div>';
 }
 </script>
+function ouvrirFacturier(){
+document.getElementById('adminZone').innerHTML=
+'<h3>🧾 Nouvelle facture</h3>'+
+'<input id="fClient" placeholder="Nom du client" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">'+
+'<input id="fTel" placeholder="Téléphone du client" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">'+
+'<input id="fProduit" placeholder="Produit vendu" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">'+
+'<input id="fPrix" type="number" placeholder="Prix en $" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">'+
+'<input id="fQte" type="number" value="1" placeholder="Quantité" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">'+
+'<button onclick="enregistrerFacture()" style="width:100%;padding:14px;background:#e91e63;color:white;border:0;border-radius:10px;font-weight:bold">Enregistrer la facture</button>';
+}
+function enregistrerFacture(){
+let c=document.getElementById('fClient').value;
+let t=document.getElementById('fTel').value;
+let p=document.getElementById('fProduit').value;
+let prix=Number(document.getElementById('fPrix').value);
+let q=Number(document.getElementById('fQte').value)||1;
+if(!c||!p||!prix){alert('Remplis le client, le produit et le prix');return;}
+let factures=JSON.parse(localStorage.getItem('gm_factures')||'[]');
+factures.push({date:new Date().toLocaleString(),client:c,tel:t,produit:p,prix:prix,qte:q,total:prix*q});
+localStorage.setItem('gm_factures',JSON.stringify(factures));
+alert('✅ Facture enregistrée : '+(prix*q)+' $');
+ouvrirFactures();
+}
+function ouvrirFactures(){
+let factures=JSON.parse(localStorage.getItem('gm_factures')||'[]');
+let html='<h3>📄 Factures ('+factures.length+')</h3>';
+if(factures.length==0){html+='<p>Aucune facture pour le moment.</p>';}
+factures.slice().reverse().forEach(function(f){
+html+='<div style="background:#f5f5f5;padding:12px;border-radius:10px;margin:8px 0"><b>'+f.client+'</b> - '+f.tel+'<br>'+f.produit+' x '+f.qte+'<br><b style="color:#e91e63">'+f.total+' $</b><br><small>'+f.date+'</small></div>';
+});
+document.getElementById('adminZone').innerHTML=html;
+}
+function ouvrirStats(){
+let factures=JSON.parse(localStorage.getItem('gm_factures')||'[]');
+let total=0;
+factures.forEach(function(f){total+=f.total;});
+document.getElementById('adminZone').innerHTML='<h3>📊 Statistiques</h3><p>Factures : <b>'+factures.length+'</b></p><p>Total des ventes : <b style="color:#e91e63;font-size:24px">'+total+' $</b></p>';
+}
+</script>
+</body>
+</html>
