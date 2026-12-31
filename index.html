@@ -474,3 +474,29 @@ setInterval(function(){
  });
 },600);
 </script>
+<script>
+setInterval(function(){
+ document.documentElement.style.overflowX='hidden';
+ document.body.style.margin='0';
+ document.body.style.width='100%';
+ document.body.style.overflowX='hidden';
+ document.querySelectorAll('*').forEach(function(el){
+  el.style.boxSizing='border-box';
+  el.style.maxWidth='100%';
+ });
+ document.querySelectorAll('div').forEach(function(d){
+  let enfants=[...d.children];
+  let cartes=enfants.filter(function(c){
+   return c.querySelector && c.querySelector('img') &&
+          c.textContent.includes('Stock');
+  });
+  if(cartes.length>=2){
+   d.style.display='grid';
+   d.style.gridTemplateColumns='1fr 1fr';
+   d.style.gap='12px';
+   d.style.padding='12px';
+   d.style.width='100%';
+  }
+ });
+},600);
+</script>
