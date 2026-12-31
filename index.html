@@ -41,3 +41,32 @@ nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify
 <p style="text-align:center">🛡️ Qualité garantie • 📍 Butembo, RDC • 💬 Commande rapide</p>
 <nav><div>🏠<br>Accueil</div><div>📱<br>Téléphones</div><div>▦<br>Catégories</div><div>💬<br>WhatsApp</div></nav>
 </body></html>
+<script>
+let waNum=localStorage.getItem('wa')||'243973825899';
+let extra=JSON.parse(localStorage.getItem('extra')||'[]');
+function showExtra(){
+ document.querySelectorAll('.extraCard').forEach(e=>e.remove());
+ extra.forEach((p,i)=>{
+  let d=document.createElement('div');d.className='card extraCard';
+  d.innerHTML='<div class="phone">📱</div><b>'+p.name+'</b><div class="price">$'+p.price+'</div><p>Stock: '+p.stock+'</p><a class="wa" href="https://wa.me/'+waNum+'?text='+encodeURIComponent('Bonjour, je veux '+p.name+' $'+p.price)+'">WhatsApp</a>';
+  document.querySelector('.products').appendChild(d);
+ });
+}
+let btn=document.createElement('button');
+btn.textContent='🔐 Admin';
+btn.style='position:fixed;right:12px;bottom:85px;z-index:99;background:#0b2a6b;color:white;border:0;padding:13px 18px;border-radius:25px;font-weight:bold';
+btn.onclick=function(){
+ if(prompt('Mot de passe admin')!=='2004'){alert('Mot de passe faux');return;}
+ let num=prompt('Numéro WhatsApp',waNum);
+ if(num){waNum=num.replace(/[^0-9]/g,'');localStorage.setItem('wa',waNum);}
+ let name=prompt('Nom du téléphone, ex: Tecno Spark 10');
+ if(!name){showExtra();return;}
+ let price=prompt('Prix, ex: 120');
+ let stock=prompt('Stock, ex: 5');
+ extra.push({name:name,price:price,stock:stock});
+ localStorage.setItem('extra',JSON.stringify(extra));
+ showExtra();alert('Téléphone ajouté');
+};
+document.body.appendChild(btn);
+showExtra();
+</script>
