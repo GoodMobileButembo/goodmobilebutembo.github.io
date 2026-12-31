@@ -500,3 +500,24 @@ setInterval(function(){
  });
 },600);
 </script>
+<script>
+let adminPage=document.createElement('div');
+adminPage.id='adminPage';
+adminPage.style.cssText='display:none;position:fixed;inset:0;background:#f4f6fb;z-index:9999;overflow:auto;font-family:Arial';
+adminPage.innerHTML=`
+<div style="background:linear-gradient(135deg,#071a4d,#0b2a6b);color:white;padding:18px;border-radius:0 0 24px 24px">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <span onclick="fermerAdmin()" style="font-size:26px">←</span>
+  <b style="font-size:19px">Admin Good Mobile 🛡️</b>
+  <span style="background:#ff2e63;padding:9px;border-radius:50%">🔒</span>
+ </div>
+ <div style="background:rgba(255,255,255,.12);margin-top:18px;padding:16px;border-radius:16px;display:flex;gap:12px;align-items:center">
+  <span style="font-size:34px">🛡️</span>
+  <div><b>Page Admin cachée</b><br><small>Protégée par mot de passe</small></div>
+  <span style="margin-left:auto;background:white;color:#159947;padding:6px 9px;border-radius:20px;font-size:12px">● Accès sécurisé</span>
+ </div>
+ <input id="adminPass" type="password" placeholder="🔒  Mot de passe"
+  style="width:100%;box-sizing:border-box;margin-top:14px;padding:15px;border-radius:13px;border:1px solid #35508f;background:#0a2154;color:white;font-size:16px">
+ <button onclick="entrerAdmin()" style="width:100%;margin-top:10px;padding:14px;border:0;border-radius:13px;background:linear-gradient(90deg,#ff2e63,#ff5c8a);color:white;font-weight:bold;font-size:16px">Entrer</button>
+</div>
+<div id="adminMenu" style="display:none
