@@ -413,3 +413,31 @@ window.saveForm=function(){
 };
 renderShop();
 </script>
+<script>
+document.addEventListener('click',function(e){
+ let el=e.target;
+ for(let i=0;i<6 && el;i++){
+  let texte=(el.textContent||'').toLowerCase()
+   .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .replace(/[^a-z]/g,'');
+  if(texte==='iphone'){e.preventDefault();montrer('iPhone');return;}
+  if(texte==='android'){e.preventDefault();montrer('Android');return;}
+  if(texte==='neufs'){e.preventDefault();montrer('Neufs');return;}
+  if(texte==='occasion'){e.preventDefault();montrer('Occasion');return;}
+  if(texte==='accueil'){
+   e.preventDefault();filtre='Tous';renderShop();
+   window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  if(texte==='telephones'){e.preventDefault();montrer('Tous');return;}
+  if(texte==='categories'){
+   e.preventDefault();
+   window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  if(texte==='whatsapp' && !(el.href&&el.href.includes('text='))){
+   e.preventDefault();
+   window.location.href='https://wa.me/'+wa2;return;
+  }
+  el=el.parentElement;
+ }
+},true);
+</script>
